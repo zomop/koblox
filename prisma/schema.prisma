@@ -1,0 +1,132 @@
+generator client {
+  provider "prisma-client-js"
+}
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+  profile UserProfile?
+  connections Connection[]
+  inventory InventoryItem[]
+  wallet KobuxWallet
+  transactions KobuxTransaction[]
+  purchases Purchase[]
+  notifications Notification[]
+  activities UserActivity[]
+}
+
+model UserProfile {
+  id String @id @default(uuid())
+  userId String @unique
+  user User @fields("userId")
+  displayName String
+  bio String?
+  profileImageUrl String?
+  themePreference String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Connection {
+  id String @id @default(uuid())
+  userAId String
+  userBId String
+  createdAt DateTime @default(now())
+  @@ unique([userAId, userBId])
+  userA User @relation(fields: [userAId], references: [id])
+  userB User @relation(fields: [userBId], references: [id])
+}
+
+model ConnectionRequest {
+  id String @id @default(uuid())
+  fromUserId String
+  toUserId String
+  status String
+  createdAt DateTime @default(now())
+}
+
+model Experience {
+  id String @id @default(uuid())
+  creatorId String
+  title String
+  description String?
+  thumbnailUrl String
+  placeId String
+  visits Int @default(0)
+  likes Int @default(0)
+  createdAt DateTime @default(now())
+  creator User @relation(fields: [creatorId], references: [id])
+}
+
+model MarketplaceItem {
+  id String @id @default(uuid())
+  creatorId String
+  name String
+  description String?
+  priceKobux Int
+  type String"clothing"|"accessory"|"bundle"
+  assetUrl String
+  createdAt DateTime @default(now())
+  creator User @relation(fields: [creatorId], references: [id])
+}
+
+model InventoryItem {
+  id String @id @default(uuid())
+  userId String
+  itemId String
+  equipped Boolean @default(false)
+  equippedAt DateTime?
+  user User @relation(fields: [userId], references: [id])
+  item MarketplaceItem @relation(fields: [itemId], references: [id])
+}
+
+model KobuxWallet {
+  id String @id @default(uuid())
+  userId String @unique
+  balance Int @default(0)
+  lastTransactionAt DateTime?
+  user User @relation(fields: [userId], references: [id])
+}
+
+model KobuxTransaction {
+  id String @id @default(uuid())
+  walletId String
+  type String "earn"|"spend"
+  amount Int
+  description String
+  createdAt DateTime @default(now())
+  wallet KobuxWallet @relation(fields: [walletId], references: [id])
+}
+
+model Purchase {
+  id String @id @default(uuid())
+  buyerId String
+  itemId String
+  amountKobux Int
+  createdAt DateTime @default(now())
+  buyer User @relation(fields: [buyerId], references: [id])
+  item MarketplaceItem @relation(fields: [itemId], references: [id])
+}
+
+model Notification {
+  id String @id @default(uuid())
+  userId String
+  type String
+  relatedId String?
+  message String
+  read Boolean @default(false)
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+}
+
+model UserActivity {
+  id String @id @default(uuid())
+  userId String
+  action String
+  targetType String?
+  targetId String?
+  timestamp DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+}
